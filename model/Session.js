@@ -1,27 +1,72 @@
 import mongoose from "mongoose";
 
-const elementSchema = new mongoose.Schema({
-  rowstart: { type: String, required: true },
-  rowend: { type: String, required: true },
-  colstart: { type: String, required: true },
-  colend: { type: String, required: true },
-  istext: { type: Boolean, required: true },
-  isimage: { type: Boolean, required: true },
-  text: { type: String, default: "" },
-  textbold: { type: String, default: "700" },
-  bgcolor: { type: String, default: "#000000" },
-  textcolor: { type: String, default: "#000000" },
-  textsize: { type: String, default: "16" },
-  imageurl: { type: String },
-});
-const sessionSchema = new mongoose.Schema(
+const SessionSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    element: [elementSchema],
-    order: { type: Number, require: true },
+    pageId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Page",
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    description: {
+      type: String,
+      default: "",
+    },
+    order: {
+      type: Number,
+      default: 0,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    content: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
+
+    settings: {
+      backgroundColor: {
+        type: String,
+        default: "",
+      },
+      backgroundImage: {
+        type: String,
+        default: "",
+      },
+      padding: {
+        type: String,
+        default: "20px",
+      },
+      margin: {
+        type: String,
+        default: "0px",
+      },
+      minHeight: {
+        type: String,
+        default: "",
+      },
+      customClass: {
+        type: String,
+        default: "",
+      },
+    },
   },
   { timestamps: true },
 );
 
-export default mongoose.models.session ||
-  mongoose.model("Session", sessionSchema);
+SessionSchema.index({ pageId: 1, order: 1 });
+SessionSchema.index({ pageId: 1, slug: 1 });
+
+export default mongoose.models.Session ||
+  mongoose.model("Session", SessionSchema);
