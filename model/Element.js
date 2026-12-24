@@ -21,6 +21,10 @@ const ElementSchema = new mongoose.Schema(
       ],
       required: true,
     },
+    description: {
+      type: String,
+      default: "",
+    },
     content: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
