@@ -11,36 +11,12 @@ function createSlug(value) {
     .replace(/^-|-$/g, "");
 }
 
-// /api/page?status=published
-export async function GET(req) {
+// /api/page
+export async function GET() {
   try {
     await dbConnect();
-
-    const { searchParams } = new URL(req.url);
-
-    const status = searchParams.get("status");
-    const search = searchParams.get("search");
-
-    const filter = {};
-
-    if (status) {
-      if (!["draft", "published", "archived"].includes(status)) {
-        return NextResponse.json({ message: "Invalid status filter" });
-      }
-      filter.status = status;
-    }
-
-    if (search) {
-      filter.title = {
-        $regex: search,
-        $options: "i",
-      };
-    }
-
-    const pages = await Page.find(filter).sort({ order: 1, createdAt: -1 });
-
+    const pages = await Page.find();
     return NextResponse.json({
-      count: pages.length,
       data: pages,
     });
   } catch (err) {
@@ -52,8 +28,8 @@ export async function POST(req) {
   try {
     await dbConnect();
     const body = await req.json();
-
-    const { title, slug, description, status, isHomePage, order } = body;
+    // console.log("Body ", body);
+    const { title, slug, data } = body;
 
     if (!title || typeof title !== "string" || !title.trim()) {
       return NextResponse.json({ msg: "Title is required" });
@@ -62,41 +38,26 @@ export async function POST(req) {
     if (!finalSlug) {
       return NextResponse.json({ msg: "Valid slug is required" });
     }
-
-    const allowedStatuses = ["draft", "published", "archived"];
-
-    if (status && !allowedStatuses.includes(status)) {
-      return NextResponse.json({ msg: "Invalid page status" });
+    if (!data || !data.root) {
+      return NextResponse.json({ msg: "Page root data is required" });
     }
 
-    const existingPage = await Page.findOne({
-      slug: finalSlug,
-    });
-
-    if (existingPage) {
-      return NextResponse.json({ msg: "Page slug already exists" });
-    }
-
-    const pageData = {
-      title: title.trim(),
-      slug: finalSlug,
-      description: description || "",
-      status: status || "draft",
-      isHomePage: Boolean(isHomePage),
-      order: Number.isInteger(order) ? order : 0,
-      publishedAt: status === "published" ? new Date() : null,
-    };
-
-    // Only one homepage should exist.
-    if (pageData.isHomePage) {
-      await Page.updateMany(
-        { isHomePage: true },
-        { $set: { isHomePage: false } },
-      );
-    }
-
-    const page = await Page.create(pageData);
-
+    const page = await Page.findOneAndUpdate(
+      { slug: finalSlug },
+      {
+        $set: {
+          title: title?.trim() || "Untitled Page",
+          data,
+        },
+      },
+      {
+        new: true,
+        upsert: true,
+        runValidators: true,
+        setDefaultsOnInsert: true,
+      },
+    );
+    // console.log("Page ", page);
     return NextResponse.json({
       msg: "Page created successfully",
       data: page,

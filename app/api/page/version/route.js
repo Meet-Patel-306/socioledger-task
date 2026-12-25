@@ -14,7 +14,7 @@ export async function GET(request) {
     const pageId = searchParams.get("pageId");
 
     if (!pageId || !mongoose.Types.ObjectId.isValid(pageId)) {
-      return NextResponse.json({ message: "Valid pageId is required" });
+      return NextResponse.json({ msg: "Valid pageId is required" });
     }
 
     const versions = await PageVersion.find({ pageId })
@@ -27,7 +27,7 @@ export async function GET(request) {
       data: versions,
     });
   } catch (error) {
-    return NextResponse.json({ message: "Failed to fetch versions", error });
+    return NextResponse.json({ msg: "Failed to fetch versions", error });
   }
 }
 
@@ -40,13 +40,13 @@ export async function POST(request) {
     const { pageId, note } = body;
 
     if (!mongoose.Types.ObjectId.isValid(pageId)) {
-      return NextResponse.json({ message: "Invalid page ID" });
+      return NextResponse.json({ msg: "Invalid page ID" });
     }
 
     const page = await Page.findById(pageId);
 
     if (!page) {
-      return NextResponse.json({ message: "Page not found" });
+      return NextResponse.json({ msg: "Page not found" });
     }
 
     const sessions = await Session.find({ pageId }).sort({ order: 1 });
@@ -69,13 +69,14 @@ export async function POST(request) {
     });
 
     return NextResponse.json({
-      message: "Page version saved",
+      msg: "Page version saved",
       data: version,
     });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, message: "Failed to save page version", error },
-      { status: 500 },
-    );
+    return NextResponse.json({
+      success: false,
+      msg: "Failed to save page version",
+      error,
+    });
   }
 }

@@ -20,7 +20,7 @@ export async function GET(req) {
     if (pageId) {
       if (!mongoose.isValidObjectId(pageId)) {
         return NextResponse.json(
-          { success: false, message: "Invalid pageId" },
+          { success: false, msg: "Invalid pageId" },
           { status: 400 },
         );
       }
@@ -30,7 +30,7 @@ export async function GET(req) {
 
     if (isActive !== null) {
       if (!["true", "false"].includes(isActive)) {
-        return NextResponse.json({ message: "Invalid isActive filter" });
+        return NextResponse.json({ msg: "Invalid isActive filter" });
       }
 
       filter.isActive = isActive === "true";
@@ -46,7 +46,7 @@ export async function GET(req) {
       data: sessions,
     });
   } catch (error) {
-    return NextResponse.json({ message: "Failed to fetch sessions", error });
+    return NextResponse.json({ msg: "Failed to fetch sessions", error });
   }
 }
 
@@ -76,31 +76,31 @@ export async function POST(req) {
     } = body;
 
     if (!pageId || !mongoose.isValidObjectId(pageId)) {
-      return NextResponse.json({ message: "Valid pageId is required" });
+      return NextResponse.json({ msg: "Valid pageId is required" });
     }
 
     if (!name || typeof name !== "string" || !name.trim()) {
-      return NextResponse.json({ message: "Session name is required" });
+      return NextResponse.json({ msg: "Session name is required" });
     }
 
     if (order !== undefined && (!Number.isInteger(order) || order < 0)) {
-      return NextResponse.json({ message: "Invalid session order" });
+      return NextResponse.json({ msg: "Invalid session order" });
     }
 
     if (content !== undefined && !Array.isArray(content)) {
-      return NextResponse.json({ message: "Content must be an array" });
+      return NextResponse.json({ msg: "Content must be an array" });
     }
 
     const page = await Page.findById(pageId);
 
     if (!page) {
-      return NextResponse.json({ message: "Parent page not found" });
+      return NextResponse.json({ msg: "Parent page not found" });
     }
 
     const finalSlug = createSlug(slug || name);
 
     if (!finalSlug) {
-      return NextResponse.json({ message: "Invalid session slug" });
+      return NextResponse.json({ msg: "Invalid session slug" });
     }
 
     const existingSession = await Session.findOne({
@@ -109,7 +109,7 @@ export async function POST(req) {
     });
 
     if (existingSession) {
-      return NextResponse.json({ message: "Session slug already exists" });
+      return NextResponse.json({ msg: "Session slug already exists" });
     }
 
     const session = await Session.create({
@@ -124,10 +124,10 @@ export async function POST(req) {
     });
 
     return NextResponse.json({
-      message: "Session created successfully",
+      msg: "Session created successfully",
       data: session,
     });
   } catch (error) {
-    return NextResponse.json({ message: "Failed to create session", error });
+    return NextResponse.json({ msg: "Failed to create session", error });
   }
 }

@@ -1,44 +1,87 @@
 "use client";
 
 import { Puck } from "@puckeditor/core";
-import { puckConfig } from "./puck.config";
-import { Suspense } from "react";
+import { useState, useEffect } from "react";
+
 import conf from "./config";
 import { initialData } from "./initial-data";
 
-// const initialData = {
-//   root: {
-//     props: {
-//       title: "Jewellery Website",
-//     },
-//   },
-//   content: [],
-// };
+function Editor({ pageData }) {
+  const [saving, setSaving] = useState(false);
 
-function Editor({ pageData = undefined }) {
   const handlePublish = async (data) => {
-    console.log("Puck page data:", data);
-
-    // Next step: save this data to MongoDB.
+    try {
+      setSaving(true);
+      const title = data.root?.props?.title || "Untitled Page";
+      const res = await fetch("/api/page", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          slug: title,
+          title,
+          data,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result.message || result.msg || "Failed to save page");
+      }
+      console.log("Page saved successfully:", result);
+    } catch (err) {
+      console.log("Publish error:", err);
+      alert(err.message || "Failed to save page");
+    } finally {
+      setSaving(false);
+    }
   };
-  const page = pageData ? pageData : initialData;
+
   return (
     <div className="min-h-screen">
-      <Puck config={conf} data={page} onPublish={handlePublish} />
+      <Puck config={conf} data={pageData} onPublish={handlePublish} />
+
+      {saving && (
+        <div className="fixed bottom-4 right-4 rounded-lg bg-black px-4 py-2 text-white">
+          Saving page...
+        </div>
+      )}
     </div>
   );
 }
 
-export default function PuckEditor({ pageData = undefined }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          Loading page builder...
-        </div>
+export default function PuckEditor() {
+  const [page, setPage] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function getPages() {
+      try {
+        const res = await fetch("/api/page");
+        if (!res.ok) {
+          throw new Error("Failed to fetch pages");
+        }
+        const body = await res.json();
+        const savedPage = body.data?.[0]?.data;
+        setPage(savedPage || initialData);
+      } catch (err) {
+        console.log("Page loading error:", err);
+        setPage(initialData);
+      } finally {
+        setLoading(false);
       }
-    >
-      <Editor pageData={pageData} />
-    </Suspense>
-  );
+    }
+
+    getPages();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        Loading page builder...
+      </div>
+    );
+  }
+
+  return <Editor pageData={page} />;
 }

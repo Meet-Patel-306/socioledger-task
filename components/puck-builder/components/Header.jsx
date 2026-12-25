@@ -57,10 +57,14 @@ const NavItem = ({ label, href, currentPath }) => {
 /**
  * Main website header.
  */
-const Header = ({ editMode = false }) => {
+const Header = ({
+  editMode = false,
+  navigation = undefined,
+  logo = "LOGO",
+}) => {
   const pathname = usePathname() || "/";
 
-  const navigationItems = [
+  const navItem = [
     {
       label: "Home",
       href: editMode ? "" : "/",
@@ -75,6 +79,7 @@ const Header = ({ editMode = false }) => {
     },
   ];
 
+  const navigationItems = navigation ? navigation : navItem;
   return (
     <div className="sticky top-0 z-50 w-full border-b border-[var(--site-color-border)] bg-[var(--site-color-background)]/85 backdrop-blur-xl">
       <header className="mx-auto flex max-w-[1280px] items-center px-4 py-4 md:px-5">
@@ -84,7 +89,7 @@ const Header = ({ editMode = false }) => {
           className="text-[22px] font-black tracking-[-0.04em] text-[var(--site-color-text)] no-underline"
           aria-label="Home"
         >
-          LOGO
+          {logo}
         </a>
 
         {/* Navigation */}

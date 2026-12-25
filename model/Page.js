@@ -2,43 +2,25 @@ import mongoose from "mongoose";
 
 const PageSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
     slug: {
       type: String,
       required: true,
       unique: true,
-      lowercase: true,
       trim: true,
+      lowercase: true,
     },
-    description: {
+    title: {
       type: String,
-      default: "",
+      default: "Untitled Page",
     },
-    status: {
-      type: String,
-      enum: ["draft", "published", "archived"],
-      default: "draft",
-    },
-    isHomePage: {
-      type: Boolean,
-      default: false,
-    },
-    order: {
-      type: Number,
-      default: 0,
-    },
-    publishedAt: {
-      type: Date,
-      default: null,
+    data: {
+      type: mongoose.Schema.Types.Mixed,
+      required: true,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
-
-PageSchema.index({ status: 1, order: 1 });
 
 export default mongoose.models.Page || mongoose.model("Page", PageSchema);

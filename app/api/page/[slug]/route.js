@@ -4,15 +4,12 @@ import mongoose from "mongoose";
 import dbConnect from "../../../../lib/mongodb";
 import Page from "../../../../model/Page";
 
-export async function GET(req, { params }) {
+export async function GET({ params }) {
   try {
     await dbConnect();
-    const { id } = await params;
-    if (!mongoose.isValidObjectId(id)) {
-      return NextResponse.json({ msg: "Invalid page ID" });
-    }
+    const { slug } = await params;
 
-    const page = await Page.findById(id);
+    const page = await Page.findOne({ slug });
 
     if (!page) {
       return NextResponse.json({ msg: "Page not found" });

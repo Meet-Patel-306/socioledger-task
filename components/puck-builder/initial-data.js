@@ -1,5 +1,3 @@
-import { performanceData, performancePath } from "./fixtures/performance";
-
 export const initialData = {
   "/": {
     content: [
@@ -292,9 +290,5 @@ export const initialData = {
 };
 
 export const getInitialData = (path) => {
-  if (path === performancePath) {
-    return performanceData;
-  }
-
   return initialData[path] || {};
 };
