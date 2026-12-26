@@ -16,6 +16,8 @@ import { Text } from "./blocks/Text.jsx";
 import { Space } from "./blocks/Space.jsx";
 import { RichText } from "./blocks/RichText.jsx";
 
+import { Product } from "./blocks/ProductBlock.jsx";
+
 import Root from "./blocks/Root.jsx";
 import { initialData } from "./initial-data.js";
 
@@ -60,10 +62,10 @@ export const conf = {
       components: ["Button"],
     },
 
-    // other: {
-    //   title: "Other",
-    //   components: ["Template"],
-    // },
+    other: {
+      title: "Other",
+      components: ["Product"],
+    },
   },
 
   components: {
@@ -84,6 +86,7 @@ export const conf = {
     Text,
     Space,
     RichText,
+    Product,
   },
 };
 

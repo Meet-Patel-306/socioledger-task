@@ -18,17 +18,9 @@ export const Button = ({
   `;
 
   const variants = {
-    primary: `
-      bg-[var(--site-color-accent)]
-      text-[var(--site-color-on-accent)]
-      hover:bg-[var(--site-color-accent-hover)]
-    `,
-    secondary: `
-      border-current/20
-      text-inherit
-      hover:bg-current/5
-      hover:border-current/40
-    `,
+    primary: `bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200`,
+
+    secondary: `border border-neutral-200 bg-white text-black hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800`,
   };
 
   const sizes = {
