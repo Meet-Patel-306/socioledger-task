@@ -6,9 +6,6 @@ import ProductSection from "../../products/ProductSection";
 export default function ProductsBlock({
   title = "Our Collection",
   description = "Discover our exclusive jewellery collection.",
-  background = "default",
-  backdrop = "none",
-  padding,
 }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -44,18 +41,6 @@ export default function ProductsBlock({
     getProductsAndCategories();
   }, []);
 
-  useEffect(() => {
-    console.log("Updated Products:", products);
-  }, [products]);
-
-  const handleAddToCart = (product) => {
-    console.log("Add to cart:", product);
-  };
-
-  const handleRequestPrice = (product) => {
-    console.log("Request price:", product);
-  };
-
   return (
     <div className="mx-auto my-3 py-5 w-full max-w-[1600px] px-5 md:px-10 bg-white shadow-2xl shadow-gray-500">
       {/* Section Heading */}
@@ -87,8 +72,6 @@ export default function ProductsBlock({
         <ProductSection
           products={products}
           categories={categories}
-          onAddToCart={handleAddToCart}
-          onRequestPrice={handleRequestPrice}
           description={description}
         />
       )}

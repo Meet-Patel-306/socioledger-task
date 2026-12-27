@@ -59,7 +59,8 @@ export default function ProductCard({ product, onAddToCart, onRequestPrice }) {
   const hasPrice =
     product.total_amount !== null &&
     product.total_amount !== undefined &&
-    product.total_amount !== "";
+    product.total_amount !== "" &&
+    product.total_amount !== 0;
 
   const price = hasPrice
     ? `${Number(product.total_amount).toLocaleString("en-IN")} INR`

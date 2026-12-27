@@ -1,20 +1,29 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search, ArrowUpDown, ChevronDown, X } from "lucide-react";
+import { useMemo, useState, useEffect } from "react";
+import { Search, ArrowUpDown, ChevronDown, X, ShoppingBag } from "lucide-react";
+
+import CartDrawer from "../cart/CartDrawer";
+
+import {
+  getCart,
+  addToCart,
+  removeFromCart,
+  updateCartQuantity,
+} from "../../lib/cart/cart";
 
 import ProductGrid from "./ProductGrid";
 
 export default function ProductSection({
   products = [],
   categories = [],
-  onAddToCart,
-  onRequestPrice,
   description = "Discover our exclusive jewellery collection, crafted for everyday elegance and special occasions.",
 }) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
 
   // Normalize category objects and strings
   const normalizedCategories = useMemo(() => {
@@ -97,6 +106,34 @@ export default function ProductSection({
     setSortBy("name");
   };
 
+  // Load cart from localStorage
+  useEffect(() => {
+    setCart(getCart());
+  }, []);
+
+  // Add product
+  const handleAddToCart = (product) => {
+    const updatedCart = addToCart(product);
+
+    setCart(updatedCart);
+    setCartOpen(true);
+  };
+
+  // Remove product
+  const handleRemoveFromCart = (productId) => {
+    const updatedCart = removeFromCart(productId);
+    setCart(updatedCart);
+  };
+
+  // Update quantity
+  const handleUpdateQuantity = (productId, quantity) => {
+    const updatedCart = updateCartQuantity(productId, quantity);
+    setCart(updatedCart);
+  };
+
+  // Total quantity
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+
   const hasActiveFilters =
     search !== "" || activeCategory !== "all" || sortBy !== "featured";
 
@@ -111,6 +148,20 @@ export default function ProductSection({
           </p>
 
           <div className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto">
+            {/* Cart */}
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="relative flex h-13 items-center justify-center gap-2 rounded-full border border-neutral-300 bg-black px-5 text-sm font-semibold text-white hover:bg-white hover:text-black"
+            >
+              <ShoppingBag size={19} />
+              Cart
+              {cartCount > 0 && (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-xs text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
             {/* SEARCH */}
             <div className="relative flex h-13 min-w-0 items-center rounded-full border border-neutral-300 bg-white px-5 focus-within:border-black sm:w-[260px]">
               <Search size={19} className="shrink-0 text-neutral-500" />
@@ -232,8 +283,18 @@ export default function ProductSection({
       {/* PRODUCT GRID */}
       <ProductGrid
         products={filteredProducts}
-        onAddToCart={onAddToCart}
-        onRequestPrice={onRequestPrice}
+        onAddToCart={handleAddToCart}
+        onRequestPrice={handleAddToCart}
+      />
+      <CartDrawer
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        cart={cart}
+        updateQuantity={handleUpdateQuantity}
+        removeFromCart={handleRemoveFromCart}
+        onCheckout={() => {
+          console.log("Checkout:", cart);
+        }}
       />
     </section>
   );

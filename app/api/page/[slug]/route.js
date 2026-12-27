@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
 
 import dbConnect from "../../../../lib/mongodb";
 import Page from "../../../../model/Page";
 
-export async function GET({ params }) {
+export async function GET(req, { params }) {
   try {
     await dbConnect();
     const { slug } = await params;

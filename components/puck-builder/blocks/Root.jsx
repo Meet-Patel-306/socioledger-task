@@ -16,7 +16,10 @@ export const Root = {
       type: "text",
       label: "Header Logo",
     },
-
+    logo_image: {
+      type: "text",
+      label: "Header Logo Image",
+    },
     navigation: {
       type: "array",
       label: "Header Navigation",
@@ -68,11 +71,54 @@ export const Root = {
         links: [],
       },
     },
+
+    // Footer Social Media
+    socialTitle: {
+      type: "text",
+      label: "Social Media Title",
+    },
+
+    socialLinks: {
+      type: "array",
+      label: "Footer Social Links",
+      arrayFields: {
+        platform: {
+          type: "select",
+          label: "Platform",
+          options: [
+            { label: "WhatsApp", value: "whatsapp" },
+            { label: "Instagram", value: "instagram" },
+            { label: "Facebook", value: "facebook" },
+            { label: "LinkedIn", value: "linkedin" },
+            { label: "YouTube", value: "youtube" },
+            { label: "X / Twitter", value: "x" },
+            { label: "GitHub", value: "github" },
+            { label: "Pinterest", value: "pinterest" },
+            { label: "Telegram", value: "telegram" },
+          ],
+        },
+        href: {
+          type: "text",
+          label: "Platform URL",
+        },
+        label: {
+          type: "text",
+          label: "Accessible Label",
+        },
+      },
+      defaultItemProps: {
+        platform: "instagram",
+        href: "https://instagram.com/",
+        label: "Instagram",
+      },
+    },
   },
 
   defaultProps: {
     title: "My Page",
     logo: "LUMIÈRE JEWELS",
+    logo_image:
+      "https://images.unsplash.com/photo-1687204209659-3bded6aecd79?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2670&q=80",
 
     navigation: [
       { label: "Home", href: "/" },
@@ -106,18 +152,51 @@ export const Root = {
         ],
       },
     ],
+
+    socialTitle: "Follow Us",
+
+    socialLinks: [
+      {
+        platform: "whatsapp",
+        href: "https://wa.me/919876543210",
+        label: "WhatsApp",
+      },
+      {
+        platform: "instagram",
+        href: "https://instagram.com/yourusername",
+        label: "Instagram",
+      },
+      {
+        platform: "x",
+        href: "https://x.com/yourusername",
+        label: "X",
+      },
+      {
+        platform: "facebook",
+        href: "https://facebook.com/yourusername",
+        label: "Facebook",
+      },
+    ],
   },
 
   render: ({
     puck: { isEditing },
     content: Content,
     logo,
+    logo_image = "https://unsplash.com/photos/a-blue-and-white-hp-logo-on-a-blue-background-BNXV5sR0RMc",
     navigation = [],
     footerColumns = [],
+    socialTitle = "Follow Us",
+    socialLinks = [],
   }) => {
     return (
       <div className="Root flex min-h-screen flex-col bg-[var(--site-color-background)] font-[var(--site-font-sans)] text-[length:var(--site-text-body)] leading-[1.6] text-[var(--site-color-text)] antialiased">
-        <Header logo={logo} navigation={navigation} editMode={isEditing} />
+        <Header
+          logo={logo}
+          navigation={navigation}
+          editMode={isEditing}
+          logo_image={logo_image}
+        />
 
         <Content />
 
@@ -131,6 +210,20 @@ export const Root = {
               ))}
             </Footer.List>
           ))}
+
+          {/* Social Media */}
+          {socialLinks.length > 0 && (
+            <Footer.Socials title={socialTitle}>
+              {socialLinks.map((social, index) => (
+                <Footer.SocialLink
+                  key={index}
+                  platform={social.platform}
+                  href={social.href}
+                  label={social.label || social.platform}
+                />
+              ))}
+            </Footer.Socials>
+          )}
         </Footer>
       </div>
     );

@@ -50,19 +50,23 @@ function Editor({ pageData }) {
   );
 }
 
-export default function PuckEditor() {
+export default function PuckEditor({ slug = null }) {
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function getPages() {
       try {
-        const res = await fetch("/api/page");
+        let res;
+        if (!slug) res = await fetch("/api/page");
+        else res = await fetch(`/api/page/${slug}`);
         if (!res.ok) {
+          console.log(res);
           throw new Error("Failed to fetch pages");
         }
         const body = await res.json();
-        const savedPage = body.data?.[0]?.data;
+        console.log(body);
+        const savedPage = body.data?.data;
         setPage(savedPage || initialData);
       } catch (err) {
         console.log("Page loading error:", err);
