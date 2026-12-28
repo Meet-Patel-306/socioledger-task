@@ -34,10 +34,10 @@ export async function proxy(request) {
           status: 500,
         });
       }
-
-      if (session) {
-        requestHeaders.set("x-user-id", session.getUserId());
+      if (!session) {
+        return NextResponse.redirect(new URL("/auth", request.url));
       }
+      requestHeaders.set("x-user-id", session.getUserId());
 
       return NextResponse.next({
         request: { headers: requestHeaders },
@@ -48,7 +48,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/admin/:path*"],
 };

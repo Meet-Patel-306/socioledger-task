@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, FileText } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminPage() {
   const [pages, setPages] = useState([]);
@@ -44,15 +45,15 @@ export default function AdminPage() {
             Manage and edit your website pages.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => route.push("/admin/page")}
-          className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border border-neutral-900 dark:border-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]"
-        >
-          <Plus size={18} strokeWidth={2.5} />
-          Create Page
-        </button>
+        <Link href={"/admin/page"}>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 border border-neutral-900 dark:border-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]"
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            Create Page
+          </button>
+        </Link>
       </div>
 
       {/* Pages Table */}

@@ -4,5 +4,25 @@ import { appInfo } from "./appInfo";
 
 export const frontendConfig = () => ({
   appInfo,
-  recipeList: [EmailPassword.init(), Session.init()],
+  getRedirectionURL: async (context) => {
+    if (context.action === "SUCCESS" && context.newSessionCreated) {
+      return "/admin";
+    }
+    return undefined;
+  },
+
+  recipeList: [
+    EmailPassword.init({
+      signInAndUpFeature: {
+        signInForm: {
+          style: `
+            [data-supertokens="headerSubtitle"] {
+              display: none;
+            }
+          `,
+        },
+      },
+    }),
+    Session.init(),
+  ],
 });

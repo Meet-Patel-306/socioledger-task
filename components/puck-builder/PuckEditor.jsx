@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import conf from "./config";
 import { initialData } from "./initial-data";
 
-function Editor({ pageData }) {
+function Editor({ pageData = initialData }) {
   const [saving, setSaving] = useState(false);
 
   const handlePublish = async (data) => {
@@ -51,7 +51,7 @@ function Editor({ pageData }) {
 }
 
 export default function PuckEditor({ slug = null }) {
-  const [page, setPage] = useState(null);
+  const [page, setPage] = useState(initialData);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
