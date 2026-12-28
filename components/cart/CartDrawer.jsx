@@ -26,14 +26,6 @@ const formatPrice = (price) =>
     maximumFractionDigits: 0,
   }).format(Number(price) || 0);
 
-const getProductImage = (product) =>
-  product.image_url ||
-  product.imageUrl ||
-  product.item_image ||
-  product.product_image ||
-  product.image ||
-  "";
-
 export default function CartDrawer({
   open,
   onOpenChange,
@@ -42,6 +34,7 @@ export default function CartDrawer({
   removeFromCart,
   onCheckout,
 }) {
+  // console.log("Cart", cart);
   const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
 
   const subtotal = cart.reduce(
@@ -103,11 +96,11 @@ export default function CartDrawer({
           ) : (
             <div className="space-y-5">
               {cart.map((product) => {
-                const image = getProductImage(product);
+                const image = product.photo;
 
                 return (
                   <div
-                    key={product._id}
+                    key={product.id}
                     className="flex gap-4 border-b border-neutral-200 pb-5"
                   >
                     {/* IMAGE */}
@@ -147,7 +140,7 @@ export default function CartDrawer({
 
                           {/* DELETE */}
                           <button
-                            onClick={() => removeFromCart(product._id)}
+                            onClick={() => removeFromCart(product.id)}
                             aria-label="Remove product"
                             className="shrink-0 rounded-full p-2 text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
                           >
@@ -165,7 +158,7 @@ export default function CartDrawer({
                         <div className="flex items-center rounded-full border border-neutral-300">
                           <button
                             onClick={() =>
-                              updateQuantity(product._id, product.quantity - 1)
+                              updateQuantity(product.id, product.quantity - 1)
                             }
                             disabled={product.quantity <= 1}
                             aria-label="Decrease quantity"
@@ -180,7 +173,7 @@ export default function CartDrawer({
 
                           <button
                             onClick={() =>
-                              updateQuantity(product._id, product.quantity + 1)
+                              updateQuantity(product.id, product.quantity + 1)
                             }
                             aria-label="Increase quantity"
                             className="p-2"
@@ -225,10 +218,8 @@ export default function CartDrawer({
             </div>
 
             <DrawerFooter className="flex-row gap-3 p-0">
-              <DrawerClose asChild>
-                <button className="flex-1 rounded-full border border-black bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-neutral-100">
-                  Continue Shopping
-                </button>
+              <DrawerClose className="flex-1 rounded-full border border-black bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-neutral-100">
+                Continue Shopping
               </DrawerClose>
 
               <button

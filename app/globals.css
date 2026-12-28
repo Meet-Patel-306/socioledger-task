@@ -117,7 +117,7 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-:root {
+:root:where(:has(.Root)) {
   --site-font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -127,9 +127,9 @@
   --site-color-background-subtle: #f5f5f5;
   --site-color-background-inverse: #171717;
   --site-color-surface: #ffffff;
-  --site-color-text: #171717;
+  --site-color-text: #ffffff;
   --site-color-text-muted: #616161;
-  --site-color-text-inverse: #fafafa;
+  --site-color-text-inverse: #171717;
   --site-color-border: #e5e5e5;
   --site-color-accent: #171717;
   --site-color-accent-hover: #404040;
@@ -219,4 +219,15 @@
   to {
     transform: translateX(-50%);
   }
+}
+
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
 }

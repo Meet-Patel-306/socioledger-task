@@ -18,6 +18,7 @@ import { RichText } from "./blocks/RichText.jsx";
 
 import { Product } from "./blocks/ProductBlock.jsx";
 import { ContactInfo } from "./blocks/ContactInfo.jsx";
+import { Map } from "./blocks/MapBlock.jsx";
 
 import Root from "./blocks/Root.jsx";
 import { initialData } from "./initial-data.js";
@@ -65,7 +66,7 @@ export const conf = {
 
     other: {
       title: "Other",
-      components: ["Product", "ContactInfo"],
+      components: ["Product", "ContactInfo", "Map"],
     },
   },
 
@@ -89,6 +90,7 @@ export const conf = {
     RichText,
     Product,
     ContactInfo,
+    Map,
   },
 };
 

@@ -88,47 +88,49 @@ export default function ProductCard({ product, onAddToCart, onRequestPrice }) {
           border border-neutral-200 bg-neutral-100
         "
         >
-          {product.photo ? (
-            <img
-              src={product.photo}
-              alt={product.item_name || "Jewellery"}
-              loading="lazy"
-              className="
+          <a href={`/product/${product.id}`}>
+            {product.photo ? (
+              <img
+                src={product.photo}
+                alt={product.item_name || "Jewellery"}
+                loading="lazy"
+                className="
                 h-full w-full object-contain bg-gray-200
                 transition-transform duration-700
                 group-hover:scale-105 border-2 rounded-2xl border-gray-200
               "
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <ImageIcon className="h-12 w-12 text-neutral-300" />
-            </div>
-          )}
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <ImageIcon className="h-12 w-12 text-neutral-300" />
+              </div>
+            )}
 
-          {/* DESIGN NUMBER + PURITY */}
-          <div className="absolute left-3 top-3 flex gap-2">
-            <span
-              className="
+            {/* DESIGN NUMBER + PURITY */}
+            <div className="absolute left-3 top-3 flex gap-2">
+              <span
+                className="
               rounded-full bg-white px-3 py-1.5
               text-[10px] font-bold uppercase tracking-wider
               text-black shadow-sm
             "
-            >
-              {product.design_no}
-            </span>
+              >
+                {product.design_no}
+              </span>
 
-            {product.purity_name && (
-              <span
-                className="
+              {product.purity_name && (
+                <span
+                  className="
                 rounded-full bg-black px-3 py-1.5
                 text-[10px] font-bold uppercase tracking-wider
                 text-white
               "
-              >
-                {product.purity_name}
-              </span>
-            )}
-          </div>
+                >
+                  {product.purity_name}
+                </span>
+              )}
+            </div>
+          </a>
 
           {/* IMAGE COUNT */}
           {images.length > 1 && (
@@ -166,95 +168,97 @@ export default function ProductCard({ product, onAddToCart, onRequestPrice }) {
         </div>
 
         {/* PRODUCT DETAILS */}
+
         <div className="flex flex-1 flex-col px-1 pt-5">
-          {/* CATEGORY */}
-          <p
-            className="
+          <a href={`/product/${product.id}`}>
+            {/* CATEGORY */}
+            <p
+              className="
             min-h-4 text-[10px] font-bold uppercase
             tracking-[0.2em] text-neutral-500
           "
-          >
-            {product.item_group_name || "JEWELLERY"}
-          </p>
+            >
+              {product.item_group_name || "JEWELLERY"}
+            </p>
 
-          {/* NAME - FIXED HEIGHT */}
-          <h3
-            className="
+            {/* NAME - FIXED HEIGHT */}
+            <h3
+              className="
             mt-2 line-clamp-2 min-h-[56px]
             font-serif text-[23px] leading-7
             text-black
           "
-          >
-            {product.item_name}
-          </h3>
-
-          {/* PRICE AND WEIGHT - FIXED HEIGHT */}
-          <div
-            className="
+            >
+              {product.item_name}
+            </h3>
+            {/* PRICE AND WEIGHT - FIXED HEIGHT */}
+            <div
+              className="
             mt-3 flex min-h-[76px]
             justify-between gap-2
             border-t border-neutral-100 pt-4
           "
-          >
-            <div className="min-w-0">
-              {hasPrice ? (
-                <p
-                  className="
+            >
+              <div className="min-w-0">
+                {hasPrice ? (
+                  <p
+                    className="
                   truncate text-[21px] font-semibold
                   tracking-tight text-black
                 "
-                >
-                  {price}
-                </p>
-              ) : (
-                <p
-                  className="
+                  >
+                    {price}
+                  </p>
+                ) : (
+                  <p
+                    className="
                   pt-1 text-xs font-bold uppercase
                   tracking-wide text-black
                 "
-                >
-                  Price on Request
+                  >
+                    Price on Request
+                  </p>
+                )}
+
+                <p className="mt-2 text-xs text-neutral-500">
+                  Gross: {formatWeight(product.gross_weight)}
                 </p>
-              )}
+              </div>
 
-              <p className="mt-2 text-xs text-neutral-500">
-                Gross: {formatWeight(product.gross_weight)}
-              </p>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-medium text-black">
+                  {formatWeight(product.net_weight)} Net
+                </p>
+
+                <p className="mt-2 max-w-[110px] truncate text-xs text-neutral-500">
+                  {product.less_weight_item
+                    ?.map((item) => item.item_name)
+                    .join(", ") || ""}
+                </p>
+              </div>
             </div>
 
-            <div className="shrink-0 text-right">
-              <p className="text-sm font-medium text-black">
-                {formatWeight(product.net_weight)} Net
-              </p>
-
-              <p className="mt-2 max-w-[110px] truncate text-xs text-neutral-500">
-                {product.less_weight_item
-                  ?.map((item) => item.item_name)
-                  .join(", ") || ""}
-              </p>
-            </div>
-          </div>
-
-          {/* ATTRIBUTES - FIXED HEIGHT */}
-          <div className="mt-2 min-h-[34px]">
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(attributes).map(([key, value]) => (
-                <span
-                  key={key}
-                  className="
+            {/* ATTRIBUTES - FIXED HEIGHT */}
+            <div className="mt-2 min-h-[34px]">
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(attributes).map(([key, value]) => (
+                  <span
+                    key={key}
+                    className="
                     rounded-full border border-neutral-200
                     bg-white px-3 py-1
                     text-[10px] font-medium text-neutral-700
                   "
-                >
-                  <span className="capitalize">
-                    {key.replaceAll("_", " ")}:
-                  </span>{" "}
-                  {value}
-                </span>
-              ))}
+                  >
+                    <span className="capitalize">
+                      {key.replaceAll("_", " ")}:
+                    </span>{" "}
+                    {value}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          </a>
 
           {/* BUTTON - ALWAYS AT BOTTOM */}
           <div className="mt-auto pt-5">

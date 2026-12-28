@@ -42,7 +42,7 @@ export default function ProductsBlock({
   }, []);
 
   return (
-    <div className="mx-auto my-3 py-5 w-full max-w-[1600px] px-5 md:px-10 bg-white shadow-2xl shadow-gray-500">
+    <div className="mx-auto py-5 w-full max-w-[1600px] px-5 md:px-10 bg-white">
       {/* Section Heading */}
       {title && (
         <div className="mb-9">

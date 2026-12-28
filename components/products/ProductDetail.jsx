@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,16 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import {
+  addToCart,
+  removeFromCart,
+  getCart,
+  updateCartQuantity,
+} from "../../lib/cart/cart";
+
+import CartDrawer from "../cart/CartDrawer";
+
+// Format INR price
 const formatPrice = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -26,29 +37,18 @@ const formatPrice = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value) || 0);
 
+// Get all product images
 const getImages = (product) => {
-  const images = product.images || product.image_urls || product.gallery || [];
+  const images = [
+    product?.photo,
+    product?.icon_photo_url,
+    ...(Array.isArray(product?.extra_photos) ? product.extra_photos : []),
+  ];
 
-  const normalized = Array.isArray(images)
-    ? images
-        .map((image) =>
-          typeof image === "string" ? image : image?.url || image?.image_url,
-        )
-        .filter(Boolean)
-    : [];
-
-  if (normalized.length > 0) return normalized;
-
-  const mainImage =
-    product.image_url ||
-    product.imageUrl ||
-    product.item_image ||
-    product.product_image ||
-    product.image;
-
-  return mainImage ? [mainImage] : [];
+  return [...new Set(images.filter(Boolean))];
 };
 
+// Accordion component
 function DetailAccordion({ title, children, icon: Icon }) {
   const [open, setOpen] = useState(false);
 
@@ -71,22 +71,121 @@ function DetailAccordion({ title, children, icon: Icon }) {
         )}
       </button>
 
-      {open && <div className="pt-5 text-sm text-neutral-600">{children}</div>}
+      {open && (
+        <div className="pt-5 text-sm leading-7 text-neutral-600">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
 
-export default function ProductDetail({
-  product,
-  cart = [],
-  onAddToCart,
-  onRemoveFromCart,
-  onAskExpert,
-  onBuyNow,
-}) {
+export default function ProductDetail({ productId, onAskExpert, onBuyNow }) {
+  const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  // Fetch product
+  useEffect(() => {
+    if (!productId) return;
+
+    async function getProductWithId() {
+      try {
+        setLoading(true);
+        setError(false);
+        setProduct(null);
+
+        const res = await fetch(
+          `/api/product/${encodeURIComponent(productId)}`,
+        );
+
+        if (!res.ok) {
+          throw new Error("Product not found");
+        }
+
+        const body = await res.json();
+
+        const productData = Array.isArray(body.data)
+          ? body.data.find((item) => String(item.id) === String(productId)) ||
+            (body.data.length === 1 ? body.data[0] : null)
+          : body.data;
+
+        if (!productData) {
+          throw new Error("Product not found");
+        }
+
+        console.log("Product Data:", productData);
+
+        setProduct(productData);
+        setActiveImage(0);
+        setQuantity(1);
+      } catch (err) {
+        console.log("Product fetching error:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    getProductWithId();
+  }, [productId]);
+
+  // Load cart
+  useEffect(() => {
+    setCart(getCart() || []);
+  }, []);
+
+  // Refresh cart
+  const refreshCart = () => {
+    setCart(getCart() || []);
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-7 px-4 py-12 sm:grid-cols-2 lg:px-10">
+        <div className="animate-pulse">
+          <div className="aspect-square rounded-[28px] bg-neutral-100" />
+        </div>
+
+        <div className="animate-pulse space-y-5">
+          <div className="h-4 w-24 rounded bg-neutral-100" />
+          <div className="h-10 w-3/4 rounded bg-neutral-100" />
+          <div className="h-8 w-1/2 rounded bg-neutral-100" />
+          <div className="h-24 rounded-2xl bg-neutral-100" />
+          <div className="h-14 rounded-full bg-neutral-100" />
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 bg-white text-black">
+        <Gem size={40} className="text-neutral-300" />
+
+        <p className="text-sm text-neutral-500">
+          Unable to load product. Please try again later.
+        </p>
+
+        <button
+          onClick={() => window.location.reload()}
+          className="rounded-full bg-black px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  // Product not found
   if (!product) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-white text-black">
@@ -95,16 +194,18 @@ export default function ProductDetail({
     );
   }
 
+  // Product images
   const images = getImages(product);
-  const productId = String(product._id || product.id);
 
-  const cartItem = cart.find(
-    (item) => String(item._id || item.id) === productId,
-  );
+  // Cart
+  const cartItem = cart.find((item) => item.id === product.id);
 
   const isInCart = Boolean(cartItem);
+
+  // Product price
   const price = Number(product.total_amount || 0);
 
+  // Image navigation
   const nextImage = () => {
     setActiveImage((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
@@ -113,52 +214,61 @@ export default function ProductDetail({
     setActiveImage((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
-  const handleAddToCart = () => {
-    onAddToCart?.(product, quantity);
+  // Cart handlers
+  const handleAddToCart = (product) => {
+    addToCart(product, quantity);
+    refreshCart();
   };
 
+  const handleRemoveFromCart = (productId) => {
+    removeFromCart(productId);
+    refreshCart();
+  };
+
+  const handleUpdateQuantity = (productId, quantity) => {
+    const updatedCart = updateCartQuantity(productId, quantity);
+    setCart(updatedCart);
+  };
+
+  // Weight details
   const weightDetails = [
-    {
-      label: "Net Weight",
-      value: product.net_weight,
-    },
-    {
-      label: "Gross Weight",
-      value: product.gross_weight,
-    },
-    {
-      label: "Less Weight",
-      value: product.less_weight,
-    },
-  ].filter((item) => item.value != null);
+    { label: "Net Weight", value: product.net_weight },
+    { label: "Gross Weight", value: product.gross_weight },
+    { label: "Less Weight", value: product.less_weight },
+  ].filter((item) => item.value != null && item.value !== "");
 
+  // Price breakup
   const priceDetails = [
-    {
-      label: "Metal Value",
-      value: product.metal_value,
-    },
-    {
-      label: "Making Charges",
-      value: product.making_charges,
-    },
-    {
-      label: "Stone & Other Charges",
-      value: product.stone_charges,
-    },
-    {
-      label: "GST",
-      value: product.gst,
-    },
-  ].filter((item) => item.value != null);
+    { label: "Metal Value", value: product.total_metal_amount },
+    { label: "Stone & Other Charges", value: product.other_item_amount },
+  ].filter((item) => item.value != null && Number(item.value) !== 0);
 
+  // Specifications
   const specifications = [
     { label: "Design Number", value: product.design_no },
     { label: "Category", value: product.item_group_name },
-    { label: "Purity", value: product.purity },
-    { label: "Metal", value: product.metal },
-    { label: "Color", value: product.color },
-    { label: "Gross Weight", value: product.gross_weight },
-    { label: "Net Weight", value: product.net_weight },
+    { label: "Product Name", value: product.item_name },
+    { label: "Purity", value: product.purity_name },
+    {
+      label: "Purity Percentage",
+      value: product.purity ? `${product.purity}%` : null,
+    },
+    {
+      label: "Gross Weight",
+      value: product.gross_weight ? `${product.gross_weight} g` : null,
+    },
+    {
+      label: "Less Weight",
+      value: product.less_weight ? `${product.less_weight} g` : null,
+    },
+    {
+      label: "Net Weight",
+      value: product.net_weight ? `${product.net_weight} g` : null,
+    },
+    {
+      label: "Metal Rate",
+      value: product.metal_rate ? formatPrice(product.metal_rate) : null,
+    },
   ].filter((item) => item.value != null && item.value !== "");
 
   return (
@@ -174,19 +284,19 @@ export default function ProductDetail({
                 <div className="hidden max-h-[650px] w-[90px] shrink-0 flex-col gap-3 overflow-y-auto scrollbar-hide sm:flex">
                   {images.map((image, index) => (
                     <button
-                      key={index}
+                      key={image}
                       type="button"
                       onClick={() => setActiveImage(index)}
-                      className={`aspect-square overflow-hidden rounded-2xl border transition ${
+                      className={`aspect-square overflow-hidden rounded-xl border transition-all duration-300 ${
                         activeImage === index
                           ? "border-black ring-1 ring-black"
-                          : "border-neutral-200 hover:border-neutral-500"
+                          : "border-neutral-200 hover:border-black"
                       }`}
                     >
                       <img
                         src={image}
                         alt={`${product.item_name} ${index + 1}`}
-                        className="h-full w-full bg-neutral-100 object-cover"
+                        className="h-full w-full bg-white object-cover"
                       />
                     </button>
                   ))}
@@ -195,11 +305,11 @@ export default function ProductDetail({
 
               {/* MAIN IMAGE */}
               <div className="relative min-w-0 flex-1">
-                <div className="relative flex aspect-square max-h-[680px] items-center justify-center overflow-hidden rounded-[28px] border border-neutral-200 bg-neutral-50 sm:aspect-[1.05/1]">
+                <div className="relative flex aspect-square max-h-[680px] items-center justify-center overflow-hidden rounded-[24px] border border-neutral-200 bg-white sm:aspect-[1.05/1]">
                   {images.length > 0 ? (
                     <img
                       src={images[activeImage]}
-                      alt={product.item_name}
+                      alt={product.item_name || "Product"}
                       className="h-full w-full object-contain p-5 sm:p-10"
                     />
                   ) : (
@@ -211,7 +321,7 @@ export default function ProductDetail({
 
                   {/* SKU */}
                   {product.design_no && (
-                    <span className="absolute left-5 top-5 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-xs font-bold tracking-wider text-black">
+                    <span className="absolute left-5 top-5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-bold tracking-wider text-black">
                       {product.design_no}
                     </span>
                   )}
@@ -223,7 +333,7 @@ export default function ProductDetail({
                         type="button"
                         onClick={previousImage}
                         aria-label="Previous image"
-                        className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200 bg-white text-black shadow-sm transition hover:bg-neutral-100"
+                        className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200 bg-white text-black shadow-sm transition hover:border-black hover:bg-black hover:text-white"
                       >
                         <ChevronLeft size={22} />
                       </button>
@@ -232,12 +342,12 @@ export default function ProductDetail({
                         type="button"
                         onClick={nextImage}
                         aria-label="Next image"
-                        className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200 bg-white text-black shadow-sm transition hover:bg-neutral-100"
+                        className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-neutral-200 bg-white text-black shadow-sm transition hover:border-black hover:bg-black hover:text-white"
                       >
                         <ChevronRight size={22} />
                       </button>
 
-                      <span className="absolute bottom-5 left-5 rounded-full bg-black/85 px-4 py-2 text-xs font-semibold text-white">
+                      <span className="absolute bottom-5 left-5 rounded-full bg-black px-4 py-2 text-xs font-semibold text-white">
                         {activeImage + 1} / {images.length}
                       </span>
                     </>
@@ -251,19 +361,19 @@ export default function ProductDetail({
               <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:hidden scrollbar-hide">
                 {images.map((image, index) => (
                   <button
-                    key={index}
+                    key={image}
                     type="button"
                     onClick={() => setActiveImage(index)}
-                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border ${
+                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border transition ${
                       activeImage === index
                         ? "border-black ring-1 ring-black"
-                        : "border-neutral-200"
+                        : "border-neutral-200 hover:border-black"
                     }`}
                   >
                     <img
                       src={image}
                       alt=""
-                      className="h-full w-full bg-neutral-100 object-cover"
+                      className="h-full w-full bg-white object-cover"
                     />
                   </button>
                 ))}
@@ -271,11 +381,11 @@ export default function ProductDetail({
             )}
 
             {/* TRUST FEATURES */}
-            <div className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 rounded-2xl border border-neutral-200 bg-neutral-50 py-5">
+            <div className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 rounded-2xl border border-neutral-200 bg-white py-5">
               {[
                 {
                   icon: Award,
-                  label: product.purity || "Certified Purity",
+                  label: product.purity_name || "Certified Purity",
                 },
                 {
                   icon: Truck,
@@ -308,16 +418,16 @@ export default function ProductDetail({
                 {product.item_group_name || "JEWELLERY"}
               </span>
 
-              {product.purity && (
+              {product.purity_name && (
                 <span className="rounded-full bg-black px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  {product.purity}
+                  {product.purity_name}
                 </span>
               )}
             </div>
 
             {/* PRODUCT NAME */}
             <h1 className="mt-5 font-serif text-4xl leading-tight tracking-tight text-black sm:text-5xl lg:text-6xl">
-              {product.item_name}
+              {product.item_name || "Jewellery Product"}
             </h1>
 
             {product.design_no && (
@@ -333,7 +443,7 @@ export default function ProductDetail({
                   All-Inclusive Price
                 </span>
 
-                <span className="rounded-full border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-[10px] font-semibold uppercase text-black">
+                <span className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase text-black">
                   Transparent Breakup
                 </span>
               </div>
@@ -345,7 +455,7 @@ export default function ProductDetail({
 
             {/* WEIGHT DETAILS */}
             {weightDetails.length > 0 && (
-              <div className="mt-7 grid grid-cols-3 divide-x divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50">
+              <div className="mt-7 grid grid-cols-3 divide-x divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
                 {weightDetails.map((item) => (
                   <div
                     key={item.label}
@@ -356,8 +466,7 @@ export default function ProductDetail({
                     </p>
 
                     <p className="mt-3 font-serif text-base font-semibold text-black sm:text-xl">
-                      {item.value}
-                      {typeof item.value === "number" ? "g" : ""}
+                      {item.value} g
                     </p>
                   </div>
                 ))}
@@ -365,9 +474,9 @@ export default function ProductDetail({
             )}
 
             {/* CUSTOMIZATION */}
-            <div className="mt-7 flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+            <div className="mt-7 flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="rounded-full bg-white p-3">
+                <div className="rounded-full border border-neutral-200 bg-white p-3">
                   <SlidersHorizontal size={19} className="text-black" />
                 </div>
 
@@ -385,7 +494,7 @@ export default function ProductDetail({
               <button
                 type="button"
                 onClick={() => onAskExpert?.(product)}
-                className="shrink-0 rounded-full border border-neutral-300 bg-white px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-black transition hover:bg-black hover:text-white"
+                className="shrink-0 rounded-full border border-black bg-white px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-black transition duration-300 hover:bg-black hover:text-white"
               >
                 + Customize
               </button>
@@ -394,24 +503,26 @@ export default function ProductDetail({
             {/* QUANTITY AND CART */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               {/* QUANTITY SELECTOR */}
-              <div className="flex h-[58px] shrink-0 items-center justify-between rounded-full border border-neutral-300 bg-white px-4 sm:w-[145px]">
+              <div className="flex h-[58px] shrink-0 items-center justify-between rounded-full border border-neutral-200 bg-white px-4 sm:w-[145px]">
                 <button
                   type="button"
                   onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                   disabled={quantity <= 1}
                   aria-label="Decrease quantity"
-                  className="p-2 text-black transition hover:text-neutral-500 disabled:opacity-30"
+                  className="p-2 text-black transition hover:text-neutral-400 disabled:opacity-30"
                 >
                   <Minus size={17} />
                 </button>
 
-                <span className="font-semibold text-black">{quantity}</span>
+                <span className="font-semibold text-black">
+                  {isInCart ? cartItem?.quantity : quantity}
+                </span>
 
                 <button
                   type="button"
                   onClick={() => setQuantity((prev) => prev + 1)}
                   aria-label="Increase quantity"
-                  className="p-2 text-black transition hover:text-neutral-500"
+                  className="p-2 text-black transition hover:text-neutral-400"
                 >
                   <Plus size={17} />
                 </button>
@@ -421,8 +532,8 @@ export default function ProductDetail({
               {isInCart ? (
                 <button
                   type="button"
-                  onClick={() => onRemoveFromCart?.(productId)}
-                  className="flex h-[58px] flex-1 items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-bold uppercase tracking-wider text-black transition hover:bg-neutral-100"
+                  onClick={() => handleRemoveFromCart(product.id)}
+                  className="flex h-[58px] flex-1 items-center justify-center gap-2 rounded-full border border-black bg-white px-4 text-sm font-bold uppercase tracking-wider text-black transition duration-300 hover:bg-black hover:text-white"
                 >
                   <Trash2 size={18} />
                   Remove from Bag
@@ -430,8 +541,8 @@ export default function ProductDetail({
               ) : (
                 <button
                   type="button"
-                  onClick={handleAddToCart}
-                  className="flex h-[58px] flex-1 items-center justify-center gap-2 rounded-full bg-black px-4 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+                  onClick={() => handleAddToCart(product)}
+                  className="flex h-[58px] flex-1 items-center justify-center gap-2 rounded-full border border-black bg-black px-4 text-sm font-bold uppercase tracking-wider text-white transition duration-300 hover:bg-white hover:text-black"
                 >
                   <ShoppingBag size={19} />
                   Add to Bag · {formatPrice(price * quantity)}
@@ -444,15 +555,24 @@ export default function ProductDetail({
               <button
                 type="button"
                 onClick={() => onBuyNow?.(product, quantity)}
-                className="flex h-[58px] items-center justify-center rounded-full bg-black px-4 text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:bg-neutral-800"
+                className="flex h-[58px] items-center justify-center rounded-full border border-black bg-black px-4 text-xs font-bold uppercase tracking-[0.14em] text-white transition duration-300 hover:bg-white hover:text-black"
               >
                 Buy Now & Checkout
               </button>
 
               <button
                 type="button"
+                onClick={() => setCartOpen(true)}
+                className="relative flex h-[58px] items-center justify-center gap-2 rounded-full border border-black bg-white px-5 text-sm font-semibold text-black transition duration-300 hover:bg-black hover:text-white"
+              >
+                <ShoppingBag size={19} />
+                View Bag
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onAskExpert?.(product)}
-                className="flex h-[58px] items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-xs font-bold uppercase tracking-[0.14em] text-black transition hover:bg-neutral-100"
+                className="flex h-[58px] items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-4 text-xs font-bold uppercase tracking-[0.14em] text-black transition duration-300 hover:border-black hover:bg-black hover:text-white sm:col-span-2"
               >
                 <MessageCircle size={17} />
                 Ask an Expert
@@ -484,14 +604,14 @@ export default function ProductDetail({
               </DetailAccordion>
             )}
 
-            {/* COMPONENT DETAILS */}
-            {Array.isArray(product.components) &&
-              product.components.length > 0 && (
+            {/* STONE & COMPONENT DETAILS */}
+            {Array.isArray(product.less_weight_item) &&
+              product.less_weight_item.length > 0 && (
                 <DetailAccordion title="Stone & Component Details" icon={Gem}>
-                  <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50">
+                  <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-neutral-200 text-[10px] uppercase text-neutral-500">
+                        <tr className="border-b border-neutral-200 bg-neutral-50 text-[10px] uppercase text-neutral-500">
                           <th className="p-3">Component</th>
                           <th className="p-3">Pcs</th>
                           <th className="p-3">Weight</th>
@@ -500,20 +620,25 @@ export default function ProductDetail({
                       </thead>
 
                       <tbody>
-                        {product.components.map((item, index) => (
-                          <tr key={index}>
+                        {product.less_weight_item.map((item, index) => (
+                          <tr
+                            key={index}
+                            className="border-b border-neutral-100 last:border-0"
+                          >
                             <td className="p-3 font-semibold text-black">
-                              {item.name}
+                              {item.item_name}
                             </td>
 
                             <td className="p-3">{item.pcs ?? "-"}</td>
 
-                            <td className="p-3">{item.weight ?? "-"}</td>
+                            <td className="p-3">
+                              {item.weight != null ? `${item.weight} g` : "-"}
+                            </td>
 
                             <td className="p-3">
-                              {item.amount != null
-                                ? formatPrice(item.amount)
-                                : "Included"}
+                              {item.total_amount != null
+                                ? formatPrice(item.total_amount)
+                                : "-"}
                             </td>
                           </tr>
                         ))}
@@ -544,6 +669,18 @@ export default function ProductDetail({
           </div>
         </div>
       </div>
+
+      {/* CART DRAWER */}
+      <CartDrawer
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        cart={cart}
+        updateQuantity={handleUpdateQuantity}
+        removeFromCart={handleRemoveFromCart}
+        onCheckout={() => {
+          console.log("Checkout:", cart);
+        }}
+      />
     </main>
   );
 }
