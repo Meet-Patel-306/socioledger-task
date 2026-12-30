@@ -6,6 +6,8 @@ import ProductSection from "../../products/ProductSection";
 export default function ProductsBlock({
   title = "Our Collection",
   description = "Discover our exclusive jewellery collection.",
+  whatsapp_name = "LUMIERE JEWELS",
+  whatsapp_no = "987654321",
 }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -73,6 +75,8 @@ export default function ProductsBlock({
           products={products}
           categories={categories}
           description={description}
+          whatsapp_name={whatsapp_name}
+          whatsapp_no={whatsapp_no}
         />
       )}
     </div>
@@ -90,11 +94,21 @@ export const Product = {
       type: "textarea",
       label: "Description",
     },
+    whatsapp_name: {
+      type: "text",
+      label: "WhatsApp Name",
+    },
+    whatsapp_no: {
+      type: "text",
+      label: "WhatsApp Number",
+    },
   },
 
   defaultProps: {
     title: "Our Collection",
     description: "Discover our exclusive jewellery collection.",
+    whatsapp_name: "LUMIERE JEWELS",
+    whatsapp_no: "987654321",
   },
 
   render: (props) => <ProductsBlock {...props} />,

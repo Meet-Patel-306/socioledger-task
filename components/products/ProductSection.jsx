@@ -18,6 +18,8 @@ export default function ProductSection({
   products = [],
   categories = [],
   description = "Discover our exclusive jewellery collection, crafted for everyday elegance and special occasions.",
+  whatsapp_name = "LUMIERE JEWELS",
+  whatsapp_no = "987654321",
 }) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
@@ -28,7 +30,7 @@ export default function ProductSection({
   // Normalize category objects and strings
   const normalizedCategories = useMemo(() => {
     return categories.map((category) => ({
-      id: String(category.id ?? category.name ?? category),
+      id: String(category.id),
       name: typeof category === "object" ? category.name : String(category),
     }));
   }, [categories]);
@@ -105,6 +107,24 @@ export default function ProductSection({
     setActiveCategory("all");
     setSortBy("name");
   };
+
+  // On req price
+  const handleOnReqPrice = (product, whatsapp_name, whatsapp_no) => {
+    let msg = `Hi ${whatsapp_name}, I like to khow below product price\n`;
+    msg += `Product Name : ${product.item_name}\n`;
+    msg += `Product Design No : ${product.design_no}\n`;
+    msg += `Net Weight : ${product.net_weight}`;
+    const url = `https://wa.me/91${whatsapp_no}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  };
+
+  // On check-out
+  // const handleOnCheckout = (cart,whatsapp_name, whatsapp_no)=>{
+  //   let msg = `Hi ${whatsapp_name}, I like to buy below product.\n`;
+  //   for(item in cart){
+  //     msh
+  //   }
+  // }
 
   // Load cart from localStorage
   useEffect(() => {
@@ -284,7 +304,9 @@ export default function ProductSection({
       <ProductGrid
         products={filteredProducts}
         onAddToCart={handleAddToCart}
-        onRequestPrice={handleAddToCart}
+        onRequestPrice={handleOnReqPrice}
+        whatsapp_name={whatsapp_name}
+        whatsapp_no={whatsapp_no}
       />
       <CartDrawer
         open={cartOpen}

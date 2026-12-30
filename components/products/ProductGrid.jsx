@@ -6,6 +6,8 @@ export default function ProductGrid({
   products = [],
   onAddToCart,
   onRequestPrice,
+  whatsapp_name,
+  whatsapp_no,
 }) {
   if (!products.length) {
     return (
@@ -26,6 +28,8 @@ export default function ProductGrid({
           product={product}
           onAddToCart={onAddToCart}
           onRequestPrice={onRequestPrice}
+          whatsapp_name={whatsapp_name}
+          whatsapp_no={whatsapp_no}
         />
       ))}
     </div>

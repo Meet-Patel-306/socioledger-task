@@ -261,7 +261,7 @@ export const initialData = {
 
     root: {
       props: {
-        title: "LUMIÈRE JEWELS | Timeless Jewellery",
+        title: "LUMIERE JEWELS | Timeless Jewellery",
       },
     },
 

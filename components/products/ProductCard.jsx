@@ -41,7 +41,13 @@ function formatWeight(value) {
   return `${Number(value || 0).toFixed(3)}g`;
 }
 
-export default function ProductCard({ product, onAddToCart, onRequestPrice }) {
+export default function ProductCard({
+  product,
+  onAddToCart,
+  onRequestPrice,
+  whatsapp_name,
+  whatsapp_no,
+}) {
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
 
@@ -278,7 +284,13 @@ export default function ProductCard({ product, onAddToCart, onRequestPrice }) {
             ) : (
               <Button
                 variant="outline"
-                onClick={() => onRequestPrice?.(product)}
+                onClick={() =>
+                  onRequestPrice?.(
+                    product,
+                    (whatsapp_name = whatsapp_name),
+                    (whatsapp_no = whatsapp_no),
+                  )
+                }
                 className="
                   h-12 w-full rounded-full
                   border border-black bg-white
